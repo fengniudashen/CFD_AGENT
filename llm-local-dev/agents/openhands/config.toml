@@ -1,0 +1,30 @@
+# OpenHands 本地LLM配置
+# 将此文件复制到OpenHands项目根目录
+
+[core]
+workspace_base = "./workspace"
+max_iterations = 100
+default_agent = "CodeActAgent"
+
+[llm]
+# 通过LiteLLM Router连接本地模型
+model = "openai/qwen-27b-code"
+api_key = "local-dev-key"
+base_url = "http://127.0.0.1:8000"
+
+# 性能参数
+temperature = 0.3
+top_p = 0.9
+max_tokens = 4096
+timeout = 300
+num_retries = 3
+
+[llm.embedding]
+model = "local"
+embedding_base_url = "http://127.0.0.1:8000"
+
+[sandbox]
+# 沙箱配置
+container_image = "ghcr.io/all-hands-ai/runtime:latest"
+timeout = 120
+enable_auto_lint = true

@@ -1,0 +1,42 @@
+[Unit]
+Description=Nanbeige 3B Fast - Local LLM Service
+After=network.target nvidia-persistenced.service
+Wants=nvidia-persistenced.service
+
+[Service]
+Type=simple
+User=%i
+WorkingDirectory=/opt/llm-local-dev
+ExecStart=/opt/llm-local-dev/llama.cpp/build/bin/llama-server \
+    --model /opt/llm-local-dev/models/Nanbeige4.1-3B-Q4_K_M.gguf \
+    --n-gpu-layers -1 \
+    --ctx-size 65536 \
+    --flash-attn \
+    --cache-type-k q4_0 \
+    --cache-type-v q4_0 \
+    --threads 16 \
+    --batch-size 2048 \
+    --ubatch-size 512 \
+    --temp 0.6 \
+    --top-p 0.95 \
+    --repeat-penalty 1.0 \
+    --host 0.0.0.0 \
+    --port 8080 \
+    --api-key none \
+    --metrics \
+    --webui
+ExecStop=/bin/kill -SIGTERM $MAINPID
+Restart=on-failure
+RestartSec=10
+StandardOutput=append:/opt/llm-local-dev/logs/nanbeige-fast.log
+StandardError=append:/opt/llm-local-dev/logs/nanbeige-fast.log
+
+# 资源限制
+LimitNOFILE=65536
+LimitMEMLOCK=infinity
+
+# 环境变量
+Environment=CUDA_VISIBLE_DEVICES=0
+
+[Install]
+WantedBy=multi-user.target

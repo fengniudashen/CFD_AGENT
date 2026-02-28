@@ -1,0 +1,26 @@
+[Unit]
+Description=LiteLLM Router - Unified LLM API Gateway
+After=network.target nanbeige-fast.service
+Wants=nanbeige-fast.service
+
+[Service]
+Type=simple
+User=%i
+WorkingDirectory=/opt/llm-local-dev
+ExecStart=/opt/llm-local-dev/venv/bin/litellm \
+    --config /opt/llm-local-dev/configs/litellm-router.yaml \
+    --port 8000
+ExecStop=/bin/kill -SIGTERM $MAINPID
+Restart=on-failure
+RestartSec=5
+StandardOutput=append:/opt/llm-local-dev/logs/litellm.log
+StandardError=append:/opt/llm-local-dev/logs/litellm.log
+
+# 环境变量
+Environment=LITELLM_API_KEY=local-dev-key
+
+# 资源限制
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

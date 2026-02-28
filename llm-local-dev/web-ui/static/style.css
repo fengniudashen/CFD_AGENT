@@ -1,0 +1,19 @@
+/* LLM Local Dev Monitor - 自定义样式 */
+/* 主要样式已内嵌在dashboard.html中 */
+/* 此文件用于额外自定义或覆盖 */
+
+/* 动画 */
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.status-dot.online {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+/* 打印样式 */
+@media print {
+    body { background: white; color: black; }
+    .card { border: 1px solid #ccc; }
+}

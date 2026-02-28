@@ -1,0 +1,39 @@
+{
+  "model_name": "qwen-27b-code",
+  "model_path": "D:/AI_Models/curently_using_LLM/Qwen3.5-27B-Q4_K_M.gguf",
+  "port": 8081,
+
+  "gpu": {
+    "layers": 35,
+    "flash_attention": true,
+    "comment": "根据显存实际占用调整，目标15GB GPU + CPU混合"
+  },
+
+  "context": {
+    "size": 16384,
+    "cache_k_type": "q4_0",
+    "cache_v_type": "q4_0"
+  },
+
+  "performance": {
+    "threads": 16,
+    "batch_size": 1024,
+    "ubatch_size": 256
+  },
+
+  "sampling": {
+    "temperature": 0.3,
+    "top_p": 0.9,
+    "repeat_penalty": 1.05,
+    "min_p": 0.02
+  },
+
+  "server": {
+    "host": "0.0.0.0",
+    "api_key": "none",
+    "enable_webui": false,
+    "enable_metrics": true
+  },
+
+  "system_prompt": "你是专业的代码助手，精通Python和软件工程。"
+}

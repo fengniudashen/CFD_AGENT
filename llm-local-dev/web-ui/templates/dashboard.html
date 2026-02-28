@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LLM Local Dev - 监控面板</title>
+    <style>
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-card: #21262d;
+            --text-primary: #c9d1d9;
+            --text-secondary: #8b949e;
+            --accent-green: #3fb950;
+            --accent-blue: #58a6ff;
+            --accent-yellow: #d29922;
+            --accent-red: #f85149;
+            --border: #30363d;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .header .status {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .dashboard {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .metric:last-child { border-bottom: none; }
+
+        .metric-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .metric-value {
+            font-size: 16px;
+            font-weight: 600;
+            font-family: 'SF Mono', 'Consolas', monospace;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-card);
+            border-radius: 4px;
+            margin-top: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-fill.green { background: var(--accent-green); }
+        .progress-fill.blue { background: var(--accent-blue); }
+        .progress-fill.yellow { background: var(--accent-yellow); }
+        .progress-fill.red { background: var(--accent-red); }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-badge.online {
+            background: rgba(63, 185, 80, 0.15);
+            color: var(--accent-green);
+        }
+
+        .status-badge.offline {
+            background: rgba(248, 81, 73, 0.15);
+            color: var(--accent-red);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .status-dot.online { background: var(--accent-green); }
+        .status-dot.offline { background: var(--accent-red); }
+
+        .model-card {
+            background: var(--bg-card);
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 8px;
+        }
+
+        .model-card:last-child { margin-bottom: 0; }
+
+        .model-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .model-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .model-port {
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-family: monospace;
+        }
+
+        .full-width { grid-column: 1 / -1; }
+
+        @media (max-width: 768px) {
+            .dashboard { grid-template-columns: 1fr; padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🖥️ LLM Local Dev Monitor</h1>
+        <div class="status" id="update-time">加载中...</div>
+    </div>
+
+    <div class="dashboard">
+        <!-- GPU状态 -->
+        <div class="card">
+            <div class="card-title">🎮 GPU状态</div>
+            <div id="gpu-info">
+                <div class="metric">
+                    <span class="metric-label">显卡</span>
+                    <span class="metric-value" id="gpu-name">-</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">温度</span>
+                    <span class="metric-value" id="gpu-temp">-</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">显存</span>
+                    <span class="metric-value" id="gpu-vram">-</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill green" id="gpu-vram-bar" style="width: 0%"></div>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">GPU利用率</span>
+                    <span class="metric-value" id="gpu-util">-</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill blue" id="gpu-util-bar" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 系统状态 -->
+        <div class="card">
+            <div class="card-title">💻 系统状态</div>
+            <div id="system-info">
+                <div class="metric">
+                    <span class="metric-label">CPU使用率</span>
+                    <span class="metric-value" id="cpu-usage">-</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill blue" id="cpu-bar" style="width: 0%"></div>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">内存</span>
+                    <span class="metric-value" id="mem-usage">-</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill green" id="mem-bar" style="width: 0%"></div>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">CPU核心</span>
+                    <span class="metric-value" id="cpu-cores">-</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">磁盘使用</span>
+                    <span class="metric-value" id="disk-usage">-</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 模型状态 -->
+        <div class="card full-width">
+            <div class="card-title">🤖 模型服务</div>
+            <div id="models-info">
+                <!-- 动态填充 -->
+            </div>
+        </div>
+
+        <!-- LiteLLM状态 -->
+        <div class="card">
+            <div class="card-title">🔀 LiteLLM Router</div>
+            <div class="metric">
+                <span class="metric-label">状态</span>
+                <span id="litellm-status">
+                    <span class="status-badge offline">
+                        <span class="status-dot offline"></span>
+                        离线
+                    </span>
+                </span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">地址</span>
+                <span class="metric-value" id="litellm-url">-</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function fetchStatus() {
+            try {
+                const resp = await fetch('/api/status');
+                const data = await resp.json();
+                updateDashboard(data);
+            } catch (e) {
+                console.error('Failed to fetch status:', e);
+            }
+        }
+
+        function getBarColor(pct) {
+            if (pct > 90) return 'red';
+            if (pct > 70) return 'yellow';
+            return 'green';
+        }
+
+        function updateDashboard(data) {
+            // 更新时间
+            document.getElementById('update-time').textContent = `更新: ${data.timestamp}`;
+
+            // GPU
+            if (data.gpu) {
+                document.getElementById('gpu-name').textContent = data.gpu.name;
+                document.getElementById('gpu-temp').textContent = `${data.gpu.temperature}°C`;
+                document.getElementById('gpu-vram').textContent =
+                    `${data.gpu.memory_used}MB / ${data.gpu.memory_total}MB (${data.gpu.memory_pct}%)`;
+                document.getElementById('gpu-util').textContent = `${data.gpu.utilization}%`;
+
+                const vramBar = document.getElementById('gpu-vram-bar');
+                vramBar.style.width = `${data.gpu.memory_pct}%`;
+                vramBar.className = `progress-fill ${getBarColor(data.gpu.memory_pct)}`;
+
+                const utilBar = document.getElementById('gpu-util-bar');
+                utilBar.style.width = `${data.gpu.utilization}%`;
+                utilBar.className = `progress-fill ${getBarColor(data.gpu.utilization)}`;
+            }
+
+            // 系统
+            if (data.system) {
+                document.getElementById('cpu-usage').textContent = `${data.system.cpu_percent}%`;
+                document.getElementById('mem-usage').textContent =
+                    `${data.system.memory_used_gb}GB / ${data.system.memory_total_gb}GB (${data.system.memory_pct}%)`;
+                document.getElementById('cpu-cores').textContent = `${data.system.cpu_count} cores`;
+                document.getElementById('disk-usage').textContent = `${data.system.disk_usage_pct}%`;
+
+                const cpuBar = document.getElementById('cpu-bar');
+                cpuBar.style.width = `${data.system.cpu_percent}%`;
+                cpuBar.className = `progress-fill ${getBarColor(data.system.cpu_percent)}`;
+
+                const memBar = document.getElementById('mem-bar');
+                memBar.style.width = `${data.system.memory_pct}%`;
+                memBar.className = `progress-fill ${getBarColor(data.system.memory_pct)}`;
+            }
+
+            // 模型
+            const modelsDiv = document.getElementById('models-info');
+            modelsDiv.innerHTML = data.models.map(m => `
+                <div class="model-card">
+                    <div class="model-header">
+                        <span class="model-name">${m.name}</span>
+                        <span class="status-badge ${m.running ? 'online' : 'offline'}">
+                            <span class="status-dot ${m.running ? 'online' : 'offline'}"></span>
+                            ${m.running ? '运行中' : '离线'}
+                        </span>
+                    </div>
+                    <span class="model-port">端口: ${m.port} | 状态: ${m.health}</span>
+                </div>
+            `).join('');
+
+            // LiteLLM
+            const isOnline = data.litellm.status === 'healthy';
+            document.getElementById('litellm-status').innerHTML = `
+                <span class="status-badge ${isOnline ? 'online' : 'offline'}">
+                    <span class="status-dot ${isOnline ? 'online' : 'offline'}"></span>
+                    ${isOnline ? '在线' : '离线'}
+                </span>
+            `;
+            document.getElementById('litellm-url').textContent = data.litellm.url;
+        }
+
+        // 初始加载 + 每5秒刷新
+        fetchStatus();
+        setInterval(fetchStatus, 5000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "model_name": "nanbeige-3b-fast",
+  "model_path": "D:/AI_Models/curently_using_LLM/Nanbeige.Nanbeige4.1-3B.Q4_K_M.gguf",
+  "port": 8080,
+
+  "gpu": {
+    "layers": -1,
+    "flash_attention": true
+  },
+
+  "context": {
+    "size": 65536,
+    "cache_k_type": "q4_0",
+    "cache_v_type": "q4_0"
+  },
+
+  "performance": {
+    "threads": 16,
+    "batch_size": 2048,
+    "ubatch_size": 512
+  },
+
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "repeat_penalty": 1.0,
+    "min_p": 0.05
+  },
+
+  "server": {
+    "host": "0.0.0.0",
+    "api_key": "none",
+    "enable_webui": true,
+    "enable_metrics": true
+  },
+
+  "system_prompt": "你是一个高效的AI助手，擅长日常对话和任务路由。"
+}

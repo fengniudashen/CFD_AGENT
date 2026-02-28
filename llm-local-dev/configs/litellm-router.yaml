@@ -1,0 +1,78 @@
+# LiteLLM Router配置 - 统一API入口
+
+model_list:
+  # 主力日常模型（常驻）
+  - model_name: nanbeige-3b-fast
+    litellm_params:
+      model: openai/gpt-3.5-turbo  # 占位符，实际不调用OpenAI
+      api_base: http://127.0.0.1:8080/v1
+      api_key: none
+    model_info:
+      mode: chat
+      supports_function_calling: true
+      max_tokens: 65536
+      max_input_tokens: 65536
+
+  # 代码专用模型（按需启动）
+  - model_name: qwen-27b-code
+    litellm_params:
+      model: openai/gpt-4
+      api_base: http://127.0.0.1:8081/v1
+      api_key: none
+    model_info:
+      mode: chat
+      max_tokens: 16384
+      max_input_tokens: 16384
+
+  # 兜底场景模型（按需启动）
+  - model_name: qwen-35b-fallback
+    litellm_params:
+      model: openai/gpt-4
+      api_base: http://127.0.0.1:8082/v1
+      api_key: none
+    model_info:
+      mode: chat
+      max_tokens: 16384
+      max_input_tokens: 16384
+
+  # 深度搜索模型（可选，vLLM后端）
+  - model_name: nanbeige-3b-deep
+    litellm_params:
+      model: openai/gpt-3.5-turbo-16k
+      api_base: http://127.0.0.1:8090/v1
+      api_key: none
+    model_info:
+      mode: chat
+      max_tokens: 131072
+      max_input_tokens: 131072
+
+# 路由规则（关键！）
+router_settings:
+  routing_strategy: simple-shuffle  # 单机不需要负载均衡
+  num_retries: 2
+  timeout: 300
+
+  # 模型别名（便于客户端调用）
+  model_group_alias:
+    chat: nanbeige-3b-fast        # 默认日常
+    code: qwen-27b-code            # 代码场景
+    complex: qwen-35b-fallback     # 复杂推理
+    deep: nanbeige-3b-deep         # 深度搜索
+
+  # 自动回退（主力模型不可用时）
+  fallbacks:
+    - model: nanbeige-3b-fast
+      fallback: qwen-35b-fallback
+
+# 服务配置
+litellm_settings:
+  drop_params: true               # 丢弃不支持的参数
+  set_verbose: false              # 生产环境关闭详细日志
+  json_logs: true                 # 使用JSON格式日志
+  success_callback: []
+  failure_callback: []
+
+# 日志配置
+general_settings:
+  master_key: local-dev-key       # 可选：API密钥
+  database_url: null              # 可选：持久化到数据库

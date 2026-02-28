@@ -1,0 +1,39 @@
+{
+  "model_name": "qwen-35b-fallback",
+  "model_path": "D:/AI_Models/curently_using_LLM/Qwen3.5-35B-A3B-IQ4_XS.gguf",
+  "port": 8082,
+
+  "gpu": {
+    "layers": 30,
+    "flash_attention": true,
+    "comment": "保守估计，避免OOM"
+  },
+
+  "context": {
+    "size": 16384,
+    "cache_k_type": "q4_0",
+    "cache_v_type": "q4_0"
+  },
+
+  "performance": {
+    "threads": 16,
+    "batch_size": 1024,
+    "ubatch_size": 256
+  },
+
+  "sampling": {
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "repeat_penalty": 1.0,
+    "min_p": 0.05
+  },
+
+  "server": {
+    "host": "0.0.0.0",
+    "api_key": "none",
+    "enable_webui": false,
+    "enable_metrics": true
+  },
+
+  "system_prompt": "你是全能AI助手，擅长复杂推理和多步规划。"
+}
